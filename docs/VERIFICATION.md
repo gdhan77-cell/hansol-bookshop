@@ -74,3 +74,17 @@
 - 실제 휴대전화의 문자 앱·메일 앱 열림, 카카오톡 인앱 브라우저, 삼성 인터넷, Safari
 - 음성 낭독 소리, 인쇄 결과
 - Apps Script의 실제 구글 환경 실행(문법만 확인, 메일 미발송)
+
+## 7. 라이브 GitHub Pages 검증 (2026-12-29)
+
+- 저장소: `https://github.com/gdhan77-cell/hansol-bookshop` (public, main, Pages root, Enforce HTTPS)
+- 고객용 `https://gdhan77-cell.github.io/hansol-bookshop/` · 대표용 `…/hansol-bookshop/admin.html` — 모두 HTTP 200, `noindex, nofollow`
+- 저장소 파일 40개 전부 라이브와 **SHA-256 일치** (배포 커밋 `f341bc1`)
+- 일반 방문자 컨텍스트(CSP 적용): 4권 진열, 가로 넘침 0, 서비스 워커 등록 1, 콘솔 오류 0
+- 라이브 모바일(390×844): 1권 12,000원 → 2권 27,000원, 빈 이름 안내, 문안 복사 클립보드 일치, `sms:` `?body=` 링크·자동 복사·안내 문구, 계좌(`3333061674908`)·번호(`01087109935`) 복사, 가로 넘침 0
+- 라이브 관리자(1280×800): 실제 원본 `philosophy-essay-app.html` 업로드 → SHA-256 `4910cb82`·정원형 감지 → `홍길동`/`HS-261228-001`/`2026-12-28` 발급 → `발급 전 18건 → 발급 후 0건` 통과 → 다운로드 파일이 로컬 검증본과 **바이트 단위 동일**(SHA-256 `72c206eaacaf…`), 금지 토큰 0건
+- 라이브 주문 대장: 주문 3건 추가 → 입금 확인 매출 27,000원 · 입금 대기 1건 · 발급 대기 1건 → `발급완료` 변경 후 발급 대기 0건 · 완료 1건 → CSV 내보내기(BOM·9열 머리글·3행, `kakao-order-ledger.csv`) — 가로 넘침 0
+- 라이브 관리자 모바일(390×844): 실제 원본 `바람이 분다, 생각해야겠다` 업로드 → SHA-256 `7ce403c8`·바람형 감지 → `발급 전 20건 → 발급 후 0건` 통과 → 다운로드 파일 금지 토큰 0건 — 가로 넘침 0
+- 라이브에서 내려받은 구매자용 파일 2권: 정원형(목록 100편·본문 열림·`.license`에 `홍길동`) · 바람형(목록 110편·`#wm`=`홍길동`·본문 열림·`exportBuyer` 없음), 관리자 UI 0개, 가로 넘침 0, 콘솔 오류 0
+- 라이브 전체 Playwright 점검 65개 중 64개 통과 — 남은 1개는 스크린샷 파일 크기 임계값 검사(당시 45KB < 80KB 기준)였고 화면은 정상(재촬영 91.8KB). 콘솔·페이지 오류 0
+- 스크린샷: `tmp/hansol-bookshop-shots/live-mobile-shop.png`·`live-mobile-bundle.png`·`live-desktop-admin.png`·`live-mobile-admin-wm.png`
