@@ -4,7 +4,7 @@
 
 ## 1. 단위 테스트
 
-`node --test tests/` → **65개 통과, 실패 0개**
+`node --test tests/` → **69개 통과, 실패 0개**
 
 - `sms.test.mjs` 문안 생성(1권·2권·이름 없음·연락처·이메일), iOS `&body=` / Android `?body=` 분기, 인코딩
 - `cart.test.mjs` 합계·`nextOrderNo`
@@ -13,6 +13,7 @@
 - `delivery.test.mjs` 전달 문안·파일명·mailto
 - `backup.test.mjs` 백업 스키마·깨진 백업 거부
 - `format.test.mjs`·`data.test.mjs` 금액·날짜·용량·도서 4권 데이터
+- `apps-script.test.mjs` 구글 시트 템플릿의 열 맞춤(앞 9열 = 스튜디오 CSV)·CSV 합치기(같은 주문번호 갱신·발송일 보존·시트에만 있는 주문 유지·이상한 머리글/금액/중복 거부) — 가짜 시트로만 시험
 
 ## 2. 로컬 Playwright — 고객용 `index.html`
 
@@ -88,3 +89,9 @@
 - 라이브에서 내려받은 구매자용 파일 2권: 정원형(목록 100편·본문 열림·`.license`에 `홍길동`) · 바람형(목록 110편·`#wm`=`홍길동`·본문 열림·`exportBuyer` 없음), 관리자 UI 0개, 가로 넘침 0, 콘솔 오류 0
 - 라이브 전체 Playwright 점검 65개 중 64개 통과 — 남은 1개는 스크린샷 파일 크기 임계값 검사(당시 45KB < 80KB 기준)였고 화면은 정상(재촬영 91.8KB). 콘솔·페이지 오류 0
 - 스크린샷: `tmp/hansol-bookshop-shots/live-mobile-shop.png`·`live-mobile-bundle.png`·`live-desktop-admin.png`·`live-mobile-admin-wm.png`
+
+## 8. 구글 시트 CSV 가져오기 순서 보강 (같은 Perplexity 세션 후속 턴)
+
+- `docs/csv-import-guide.md` 추가: 시트 열 맞춤(앞 9열 = 스튜디오 CSV, J열 = `안내메일 발송일`), 처음 한 번 설정, CSV를 넣을 때마다의 순서(`CSV가져오기` 시트 → `파일 → 가져오기 → 현재 시트 바꾸기` → 숫자·날짜 변환 해제 → `한솔 서점 → CSV를 주문대장에 합치기`)
+- `docs/apps-script-bridge.gs` 보강: `mergeCsv()` 메뉴·`mergeRows_()` — 같은 주문번호는 CSV 값으로 갱신하되 `안내메일 발송일`은 보존, 시트에만 있는 주문은 유지, 잘못된 머리글·금액·중복은 거부
+- `tests/apps-script.test.mjs` 4개 추가 → 단위 테스트 **69개 통과**. 실제 구글 시트에서는 실행하지 않았고 가짜 시트 객체로만 검증

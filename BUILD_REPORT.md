@@ -11,7 +11,7 @@
 
 ## 단위 테스트
 
-`node --test tests/` (Node 20.20.2): **65개 통과, 실패 0개**
+`node --test tests/` (Node 20.20.2): **69개 통과, 실패 0개**
 
 ## 브라우저 점검
 
@@ -44,7 +44,7 @@ Playwright Chromium, 로컬 정적 서버 `/hansol-bookshop/` 하위 경로에�
 - 실제 휴대전화의 문자 앱·메일 앱 열림, 카카오톡 안의 화면, 삼성 인터넷, Safari
 - 음성 낭독 소리와 인쇄 결과
 - 이메일 초안 버튼의 실제 메일 앱 실행(주소 생성은 단위 테스트로 확인)
-- Apps Script는 문법만 확인했고 구글 환경에서 실행하지 않았습니다. 메일도 보내지 않았습니다.
+- Apps Script는 열 맞춤과 합치기 계산을 가짜 시트로만 시험했고, 실제 구글 환경에서 실행하지 않았습니다. 메일도 보내지 않았습니다.
 - 실제 GitHub Pages 주소에서의 동작: 배포 후 대표 세션이 라이브에서 따로 검증했습니다(`docs/VERIFICATION.md` 7절).
 
 테스트 브라우저는 `sms:` 링크를 누른 뒤 클릭에 반응하지 않았습니다. 버튼 하나만 있는 빈 페이지에서도 같아서 테스트 환경의 특성으로 판단했고, 나머지 버튼은 새 화면에서 확인했습니다.
@@ -82,6 +82,7 @@ hansol-bookshop/css/admin.css
 hansol-bookshop/css/shop.css
 hansol-bookshop/docs/PRD.md
 hansol-bookshop/docs/apps-script-bridge.gs
+hansol-bookshop/docs/csv-import-guide.md
 hansol-bookshop/docs/roadmap.md
 hansol-bookshop/icons/icon-192.png
 hansol-bookshop/icons/icon-512.png
@@ -104,6 +105,7 @@ hansol-bookshop/manifest.webmanifest
 hansol-bookshop/package.json
 hansol-bookshop/robots.txt
 hansol-bookshop/sw.js
+hansol-bookshop/tests/apps-script.test.mjs
 hansol-bookshop/tests/backup.test.mjs
 hansol-bookshop/tests/cart.test.mjs
 hansol-bookshop/tests/data.test.mjs

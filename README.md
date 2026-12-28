@@ -51,7 +51,7 @@ npm test     # node --test tests/ (Node 20)
 | `js/dom.js` | 두 화면이 함께 쓰는 복사·표시 도우미 |
 | `js/shop.js`, `js/admin/` | 화면 연결 |
 | `js/store-idb.js` | 원본 캐시 |
-| `docs/` | 사양, 로드맵, 구글 시트 템플릿 |
+| `docs/` | 사양, 로드맵, 구글 시트 템플릿, CSV 가져오기 순서 |
 | `tests/` | 단위 테스트와 더미 책 2개 |
 
 ## 한계

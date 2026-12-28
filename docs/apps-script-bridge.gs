@@ -3,11 +3,10 @@
  *
  * 이 파일은 견본입니다. 아래 순서대로 설정하기 전에는 아무 일도 하지 않습니다.
  *
- * (1) 구글 스프레드시트를 새로 만들고, 시트 이름을 「주문대장」으로 바꿉니다. 1행 머리글:
- *     주문번호, 날짜, 구매자명, 연락처/이메일, 도서, 금액, 입금 상태, 발급 상태, 비고, 안내메일 발송일
- *     스튜디오에서 내보낸 CSV는 「파일 → 가져오기 → 현재 시트 바꾸기」로 넣으면 앞 9개 열이 그대로 맞습니다.
- *     가져온 뒤 setupSheet()를 한 번 실행하면 「안내메일 발송일」 열이 다시 채워집니다.
- *     주의: 「현재 시트 바꾸기」는 이전 발송일 기록도 지웁니다. 이미 안내한 주문에 다시 보내지 않도록 확인하세요.
+ * (1) 구글 스프레드시트를 새로 만듭니다. 시트 두 개와 머리글은 (4)에서 자동으로 만들어집니다.
+ *     - 「주문대장」: 계속 쓰는 대장. CSV의 9개 열 뒤에 「안내메일 발송일」이 붙습니다.
+ *     - 「CSV가져오기」: 스튜디오의 kakao-order-ledger.csv를 잠시 올려 두는 곳
+ *     CSV를 넣는 자세한 순서는 docs/csv-import-guide.md를 보세요.
  * (2) 「확장 프로그램 → Apps Script」를 열고 이 파일 내용을 모두 붙여 넣습니다.
  * (3) 아래 CONFIG의 TODO 항목을 실제 값으로 바꿉니다.
  * (4) 편집기에서 setupSheet()를 실행하고 권한을 승인합니다.
@@ -21,6 +20,7 @@
 
 const CONFIG = {
   SHEET_NAME: '주문대장',
+  IMPORT_SHEET: 'CSV가져오기',
   OWNER_EMAIL: 'TODO_대표_메일_주소',      // TODO: 시험 메일을 받을 본인 주소
   OWNER_NAME: '한솔 한경동',               // TODO: 보내는 사람 이름 확인
   REPLY_TO: 'TODO_답장_받을_메일_주소',    // TODO: 고객 답장을 받을 주소
@@ -30,12 +30,16 @@ const CONFIG = {
 };
 
 const HEADERS = ['주문번호', '날짜', '구매자명', '연락처/이메일', '도서', '금액', '입금 상태', '발급 상태', '비고', '안내메일 발송일'];
+const CSV_COLUMNS = 9; // 스튜디오 CSV의 열 수. 10번째 열은 이 시트에서만 씁니다.
+const DEPOSIT_STATES = ['입금대기', '입금확인', '환불'];
+const ISSUE_STATES = ['미발급', '발급완료', '전달완료'];
 const PAID = '입금확인';
 
 /** 시트를 열 때 메뉴를 추가합니다. */
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('한솔 서점')
     .addItem('입금 확인 메일 보내기', 'sendSelectedRow')
+    .addItem('CSV를 주문대장에 합치기', 'mergeCsv')
     .addItem('시트 머리글 준비', 'setupSheet')
     .addToUi();
 }
@@ -44,6 +48,9 @@ function onOpen() {
 function setupSheet() {
   const book = SpreadsheetApp.getActive();
   const sheet = book.getSheetByName(CONFIG.SHEET_NAME) || book.insertSheet(CONFIG.SHEET_NAME);
+  if (!book.getSheetByName(CONFIG.IMPORT_SHEET)) book.insertSheet(CONFIG.IMPORT_SHEET);
+  const missing = HEADERS.length - sheet.getMaxColumns();
+  if (missing > 0) sheet.insertColumnsAfter(sheet.getMaxColumns(), missing);
   const range = sheet.getRange(1, 1, 1, HEADERS.length);
   const current = range.getDisplayValues()[0];
   const conflict = current.some(function (v, i) { return v.trim() && v.trim() !== HEADERS[i]; });
@@ -52,8 +59,77 @@ function setupSheet() {
   sheet.setFrozenRows(1);
   const rows = Math.max(sheet.getMaxRows() - 1, 1);
   const list = function (values) { return SpreadsheetApp.newDataValidation().requireValueInList(values, true).build(); };
-  sheet.getRange(2, 7, rows, 1).setDataValidation(list(['입금대기', PAID, '환불']));
-  sheet.getRange(2, 8, rows, 1).setDataValidation(list(['미발급', '발급완료', '전달완료']));
+  sheet.getRange(2, 7, rows, 1).setDataValidation(list(DEPOSIT_STATES));
+  sheet.getRange(2, 8, rows, 1).setDataValidation(list(ISSUE_STATES));
+}
+
+/**
+ * 메뉴: 「CSV가져오기」 시트의 주문을 「주문대장」에 합칩니다.
+ * 같은 주문번호는 CSV 값으로 바꾸고, 「안내메일 발송일」은 지킵니다. 시트에만 있는 주문은 그대로 둡니다.
+ * 스크립트가 고친 내용은 편집 트리거를 부르지 않으므로, 합칠 때 메일은 나가지 않습니다.
+ */
+function mergeCsv() {
+  const ui = SpreadsheetApp.getUi();
+  const lock = LockService.getDocumentLock();
+  lock.waitLock(20000);
+  try {
+    setupSheet();
+    const book = SpreadsheetApp.getActive();
+    const source = book.getSheetByName(CONFIG.IMPORT_SHEET);
+    const sheet = book.getSheetByName(CONFIG.SHEET_NAME);
+    const incoming = source.getDataRange().getDisplayValues();
+    const last = sheet.getLastRow();
+    const current = last > 1 ? sheet.getRange(2, 1, last - 1, HEADERS.length).getDisplayValues() : [];
+    const result = mergeRows_(current, incoming);
+    if (result.error) { ui.alert('합치지 않았습니다.\n' + result.error); return; }
+    const short = result.rows.length + 1 - sheet.getMaxRows();
+    if (short > 0) sheet.insertRowsAfter(sheet.getMaxRows(), short);
+    const target = sheet.getRange(2, 1, result.rows.length, HEADERS.length);
+    target.setNumberFormat('@'); // 전화번호 앞자리 0과 날짜 모양을 지킵니다.
+    sheet.getRange(2, 6, result.rows.length, 1).setNumberFormat('#,##0');
+    target.setValues(result.rows.map(function (r) {
+      return r.map(function (v, i) { return i === 5 ? Number(v) : v.charAt(0) === '=' ? "'" + v : v; });
+    }));
+    SpreadsheetApp.flush();
+    source.clear();
+    ui.alert('새 주문 ' + result.added + '건, 갱신 ' + result.updated + '건을 합쳤습니다. 메일은 보내지 않았습니다.');
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** 시트 없이 도는 계산. 한 줄이라도 이상하면 아무것도 바꾸지 않도록 오류를 돌려줍니다. */
+function mergeRows_(current, incoming) {
+  const head = (incoming[0] || []).map(function (v) { return v.replace(/^\uFEFF/, '').trim(); });
+  const expected = HEADERS.slice(0, CSV_COLUMNS);
+  if (expected.some(function (v, i) { return v !== head[i]; })) {
+    return { error: '「' + CONFIG.IMPORT_SHEET + '」 1행이 스튜디오 CSV 머리글과 다릅니다.\n필요한 순서: ' + expected.join(', ') };
+  }
+  const money = function (v) { return String(v).replace(/[,\s원₩]/g, ''); };
+  const rows = current.map(function (r) { const copy = r.slice(); copy[5] = money(copy[5]) || '0'; return copy; });
+  const index = {};
+  rows.forEach(function (r, i) { if (r[0].trim()) index[r[0].trim()] = i; });
+  const broken = rows.findIndex(function (r) { return !/^\d+$/.test(r[5]); });
+  if (broken >= 0) return { error: '「' + CONFIG.SHEET_NAME + '」 ' + (broken + 2) + '번째 줄의 금액을 확인해 주세요.' };
+  const seen = {};
+  let added = 0, updated = 0;
+  for (let i = 1; i < incoming.length; i++) {
+    const r = incoming[i].slice(0, CSV_COLUMNS);
+    if (!r.join('').trim()) continue;
+    const no = r[0].trim();
+    const where = (i + 1) + '번째 줄: ';
+    r[0] = no;
+    r[5] = money(r[5]);
+    if (!no) return { error: where + '주문번호가 없습니다.' };
+    if (seen[no]) return { error: where + '주문번호 ' + no + '이(가) 두 번 나옵니다.' };
+    if (!/^\d+$/.test(r[5])) return { error: where + '금액이 숫자가 아닙니다.' };
+    if (DEPOSIT_STATES.indexOf(r[6]) < 0 || ISSUE_STATES.indexOf(r[7]) < 0) return { error: where + '입금 상태나 발급 상태를 확인해 주세요.' };
+    seen[no] = true;
+    if (no in index) { rows[index[no]] = r.concat(rows[index[no]][CSV_COLUMNS]); updated++; }
+    else { rows.push(r.concat('')); added++; }
+  }
+  if (!added && !updated) return { error: '가져올 주문이 없습니다.' };
+  return { rows: rows, added: added, updated: updated };
 }
 
 /**
