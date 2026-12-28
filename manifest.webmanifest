@@ -1,0 +1,16 @@
+{
+  "name": "한솔 통합 서점",
+  "short_name": "한솔서점",
+  "description": "한솔 한경동의 인문·명리 단행본 서점",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#253931",
+  "background_color": "#fcfbf6",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

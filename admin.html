@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#253931">
+<title>주문·워터마크 발급 스튜디오</title>
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="./css/shop.css">
+<link rel="stylesheet" href="./css/admin.css">
+<script type="module" src="./js/admin/studio.js"></script>
+</head>
+<body class="admin">
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="back" href="./index.html">← 한솔 통합 서점</a>
+    <button type="button" class="theme" id="themeToggle" aria-pressed="false" aria-label="다크 화면">🌙 다크</button>
+  </div>
+  <nav class="wrap tabs" aria-label="작업 순서">
+    <a href="#slots">① 도서 원본 등록</a>
+    <a href="#issue">② 워터마크 발급</a>
+    <a href="#ledger">③ 주문 대장 · 매출</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="admin-hero">
+    <h1>주문·워터마크 발급 스튜디오</h1>
+    <p class="local-badge">이 브라우저에서만 작동 · 서버 전송 0바이트</p>
+  </div>
+
+  <section id="slots" class="section" aria-labelledby="slotsTitle">
+    <h2 id="slotsTitle">① 도서 원본 등록</h2>
+    <p>책마다 원본 HTML 파일을 불러와 주세요. <b>원본은 이 브라우저 밖으로 나가지 않습니다.</b></p>
+    <div class="slot-grid" id="slotGrid"></div>
+    <form id="customSlotForm" autocomplete="off">
+      <button type="button" class="btn btn-line" id="openCustom" aria-expanded="false" aria-controls="customFields">＋ 커스텀 도서 추가</button>
+      <div id="customFields" class="custom-fields" hidden>
+        <div class="field"><label for="customTitle">제목</label><input id="customTitle" type="text" maxlength="80" placeholder="예: 새 단행본 제목"></div>
+        <button type="submit" class="btn btn-main">추가하기</button>
+      </div>
+      <p class="state" id="customState" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section id="issue" class="section" aria-labelledby="issueTitle">
+    <h2 id="issueTitle">② 워터마크 발급</h2>
+    <div class="issue-grid">
+      <div class="card">
+        <div class="field"><label for="orderSelect">주문 불러오기</label><select id="orderSelect"></select></div>
+        <p class="state" id="orderState" role="status" aria-live="polite"></p>
+        <div class="field"><label for="wmBuyerName">구매자명 <small>워터마크에 표시</small></label><input id="wmBuyerName" type="text" maxlength="40" placeholder="예: 홍길동" autocomplete="off"></div>
+        <div class="field-row">
+          <div class="field"><label for="wmOrderNo">주문번호 <small>비우면 자동</small></label><input id="wmOrderNo" type="text" maxlength="40" placeholder="HS-YYMMDD-001" autocomplete="off"></div>
+          <div class="field"><label for="wmDate">발급일</label><input id="wmDate" type="date"></div>
+        </div>
+        <div class="field"><label for="wmSlot">도서 슬롯</label><select id="wmSlot"></select></div>
+        <button type="button" class="btn btn-main btn-wide" id="btnGenerate">전용 HTML 만들기</button>
+        <p class="state" id="issueState" role="status" aria-live="polite"></p>
+      </div>
+      <div class="card">
+        <div id="safetyReport" aria-live="polite"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-gold is-off" id="btnDownload">전용 HTML 다운로드</button>
+          <button type="button" class="btn btn-line is-off" id="btnCopyDelivery">전달 문안 복사</button>
+          <button type="button" class="btn btn-line is-off" id="btnMailto">이메일 초안 열기</button>
+          <button type="button" class="btn btn-line is-off" id="btnMarkDelivered">전달완료로 표시</button>
+        </div>
+        <p class="state" id="deliverState" role="status" aria-live="polite"></p>
+        <p class="hint">이메일 초안에는 파일이 자동으로 붙지 않습니다. 내려받은 전용 HTML을 직접 첨부해 주세요.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="ledger" class="section" aria-labelledby="ledgerTitle">
+    <h2 id="ledgerTitle">③ 주문 대장 · 매출</h2>
+    <div id="dash"></div>
+
+    <form class="card" id="addOrderForm" autocomplete="off" novalidate>
+      <h3 id="formTitle">주문 추가</h3>
+      <div class="form-grid">
+        <div class="field"><label for="oBuyer">구매자명 <small>필수</small></label><input id="oBuyer" type="text" maxlength="40"></div>
+        <div class="field"><label for="oContact">연락처/이메일</label><input id="oContact" type="text" maxlength="80"></div>
+        <div class="field"><label for="oNo">주문번호 <small>비우면 자동</small></label><input id="oNo" type="text" maxlength="40" placeholder="HS-YYMMDD-001"></div>
+        <div class="field"><label for="oDate">날짜</label><input id="oDate" type="date"></div>
+      </div>
+      <fieldset class="field"><legend>도서</legend><div id="oBooks" class="book-checks"></div></fieldset>
+      <div class="form-grid">
+        <div class="field"><label for="oBookManual">도서 직접 입력</label><input id="oBookManual" type="text" maxlength="200" placeholder="여러 권은 ' / '로 구분"></div>
+        <div class="field"><label for="oAmount">금액 (원)</label><input id="oAmount" type="text" inputmode="numeric" maxlength="12" placeholder="0"></div>
+        <div class="field"><label for="oDeposit">입금 상태</label><select id="oDeposit"></select></div>
+        <div class="field"><label for="oIssue">발급 상태</label><select id="oIssue"></select></div>
+      </div>
+      <div class="field"><label for="oNote">비고</label><textarea id="oNote" rows="2" maxlength="1000"></textarea></div>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-main" id="btnSaveOrder">주문 추가</button>
+        <button type="button" class="btn btn-line" id="btnCancelEdit" hidden>편집 취소</button>
+      </div>
+      <p class="state" id="formState" role="status" aria-live="polite"></p>
+    </form>
+
+    <div class="card">
+      <h3>주문 목록</h3>
+      <div class="form-grid filters">
+        <div class="field"><label for="ledgerSearch">검색</label><input id="ledgerSearch" type="search" placeholder="번호·이름·도서·연락처·비고"></div>
+        <div class="field"><label for="filterDeposit">입금 상태</label><select id="filterDeposit"></select></div>
+        <div class="field"><label for="filterIssue">발급 상태</label><select id="filterIssue"></select></div>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="주문 목록 표, 좌우로 밀어 볼 수 있습니다">
+        <table id="orderTable">
+          <thead><tr><th>주문번호</th><th>날짜</th><th>구매자명</th><th>연락처/이메일</th><th>도서</th><th class="num">금액</th><th>입금 상태</th><th>발급 상태</th><th>비고</th><th>관리</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="tableEmpty" class="empty" hidden></p>
+      <p class="state" id="ledgerState" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="card">
+      <h3>내보내기 · 백업</h3>
+      <p>주문 대장은 이 브라우저에만 저장됩니다. 방문 기록이나 사이트 데이터를 지우면 함께 사라지니 자주 백업해 주세요.</p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-line" id="btnExportCsv">CSV 내보내기</button>
+        <label class="btn btn-line file-btn">CSV 가져오기<input type="file" id="importCsv" accept=".csv,text/csv"></label>
+        <button type="button" class="btn btn-line" id="btnBackupJson">JSON 백업</button>
+        <label class="btn btn-line file-btn">JSON 복원<input type="file" id="importJson" accept=".json,application/json"></label>
+      </div>
+      <p class="state" id="backupState" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

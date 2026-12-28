@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>더미 도서 (정원형 구조 샘플)</title>
+<!-- 형식 확인용 더미입니다. 실제 원고 내용은 전혀 들어 있지 않습니다. -->
+<style>
+:root{--paper:#fffdf8;--ink:#253931;--mut:#66736a;--line:rgba(37,57,49,.15);--accent:#996b3b;--bg:#fcfbf6}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.7 sans-serif;background:var(--bg);color:var(--ink)}
+header{border-bottom:1px solid var(--line);background:var(--bg)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 18px}
+.wrap{width:min(1000px,94%);margin-inline:auto}
+.license{color:var(--mut);font-size:14px}
+#stamp{position:fixed;inset:0;display:grid;grid-template-columns:1fr 1fr;place-items:center;pointer-events:none;z-index:5;transform:rotate(-20deg);opacity:.06;font-size:28px;font-weight:700}
+#stamp span{display:block}
+dialog.owner{width:min(640px,96vw);max-height:92dvh;overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog label{display:block;margin:10px 0}
+dialog input,dialog textarea,dialog select{display:block;width:100%;font:inherit;padding:8px;margin-top:4px}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+.controls button,select,dialog input,textarea,.manage{font:inherit;border:1px solid var(--line);color:inherit;background:#fff;padding:8px 12px;border-radius:8px;cursor:pointer}
+.manage{margin-top:22px;width:100%;color:var(--accent)}
+.filters{display:flex;gap:8px}
+#results button{display:block;width:100%;text-align:left;margin:6px 0;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+.reading p{white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><button class="brand" id="home">더미 도서</button><div class="tools"><button id="less">가−</button><button id="more">가+</button><button id="theme">다크 모드</button></div></div></header>
+<main id="library">
+  <section class="hero"><div class="wrap intro">
+    <div class="eyebrow">더미 형식 샘플 · 전 2부 3편</div>
+    <h1>더미 도서 제목<span class="credit">한솔 한경동 글</span></h1>
+    <button class="cta" id="today">오늘의 한 편</button>
+    <div class="license"></div>
+  </div></section>
+  <div class="wrap layout">
+    <aside><h3>부별 목차</h3><div class="filters"></div></aside>
+    <section><div class="flex bar"><h2 id="heading"></h2><label class="search"><input type="search" placeholder="제목, 시놉시스, 본문 검색"></label></div><div id="results"></div></section>
+  </div>
+</main>
+<article hidden></article>
+<div id="warning" role="status"></div>
+<div id="stamp" aria-hidden="true"></div>
+
+<section hidden id="player" aria-label="음성 청취">
+  <b>본문 듣기</b>
+  <div class="controls"><label>음성 <select id="voice"></select></label><label>속도 <select id="speed"><option>1</option></select> 배</label></div>
+  <div class="controls"><button class="primary" id="play">재생</button><button id="pause" disabled>일시정지</button><button id="stop" disabled>정지</button></div>
+  <audio id="quoteAudio" controls hidden style="width:100%;margin-top:10px"></audio>
+  <div role="status" id="audioState"></div>
+</section>
+
+<dialog id="editor" class="owner">
+  <div class="flex"><h2>관리자 모드</h2><button id="closeEdit">닫기</button></div>
+  <p>작가용 원본입니다. 저장한 내용은 이 브라우저에만 남습니다. 수정 후 JSON으로 백업하고, 독자에게는 구매자용 HTML만 전달하세요.</p>
+  <label>편 선택<select id="choose"></select></label>
+  <label>제목<input id="titleEdit" maxlength="150"></label>
+  <label>시놉시스<textarea id="summaryEdit" rows="3"></textarea></label>
+  <label>본문<textarea id="bodyEdit" rows="10"></textarea></label>
+  <label>낭송 한 문장<textarea id="quoteEdit" rows="2"></textarea></label>
+  <div class="controls"><button class="primary" id="saveEdit">수정 저장</button><button id="backup">JSON 내보내기</button><button id="restore">가져오기</button><input hidden type="file" accept=".json" id="upload"></div>
+  <hr><h3>구매자용 파일 만들기</h3>
+  <label>워터마크에 표시할 구매자명 또는 주문번호<input id="buyerName" maxlength="40" placeholder="예: 주문 2026-0123"></label>
+  <div class="controls"><button class="primary" id="issue">구매자용 HTML 내보내기</button></div>
+</dialog>
+
+<script type="application/json" id="book">{"parts":[["1","첫째 부","더미 부제"],["2","둘째 부","더미 부제"]],"data":[{"n":1,"p":"1","t":"더미 1편 제목","s":"더미 1편 시놉시스","b":"더미 1편 본문입니다. 실제 원고가 아닌 형식 확인용 문장입니다.","q":"더미 1편 낭송 한 문장."},{"n":2,"p":"1","t":"더미 2편 제목","s":"더미 2편 시놉시스","b":"더미 2편 본문입니다. 형식 확인용입니다.","q":"더미 2편 낭송 한 문장."},{"n":3,"p":"2","t":"더미 3편 제목","s":"더미 3편 시놉시스","b":"더미 3편 본문입니다. 형식 확인용입니다.","q":"더미 3편 낭송 한 문장."}],"buyer":""}</script>
+<script>
+const {parts,data,buyer}=JSON.parse(document.getElementById("book").textContent);
+const $=s=>document.querySelector(s),lib=$('#library'),reader=$('article'),search=$('input[type=search]');
+const warn=t=>{const w=$('#warning');w.textContent=t||'';w.hidden=!t};
+let current=null;
+function render(){
+  $('#results').innerHTML=data.map(d=>`<button data-n="${d.n}">${d.n}편 · ${d.t}</button>`).join('');
+  $('#results').querySelectorAll('button').forEach(b=>b.onclick=()=>openEssay(+b.dataset.n));
+  $('#heading').textContent='전체 '+data.length+'편';
+}
+function openEssay(n,refresh){
+  current=n; const d=data[n-1]; reader.hidden=false; lib.hidden=true;
+  reader.innerHTML=`<div class="reading"><button id="back">← 목록</button><h1>${d.n}편 · ${d.t}</h1><p>${d.s}</p><pre style="white-space:pre-wrap">${d.b}</pre><p>${d.q}</p></div>`;
+  $('#back').onclick=()=>{lib.hidden=false;reader.hidden=true};
+}
+function daily(){ $('#today').onclick=()=>openEssay(1); }
+function stopAudio(){ $('#audioState').textContent=''; }
+console.warn('한솔 한경동 글 · 원문 추출 및 무단 배포를 금합니다.');
+if(buyer){
+  $('.license').textContent='개인 소장본 · '+buyer;
+  for(let i=0;i<4;i++){const s=document.createElement('span');s.textContent='한솔 한경동 글 · '+buyer;$('#stamp').append(s)}
+}
+window.addEventListener('DOMContentLoaded',()=>{daily();render()});
+</script>
+<script class="owner">
+const master=document.documentElement.cloneNode(true);
+master.querySelectorAll('.owner,.search svg').forEach(el=>el.remove());
+master.querySelector('body').removeAttribute('class');
+master.querySelector('body').removeAttribute('style');
+master.querySelector('#voice').replaceChildren();
+master.querySelectorAll('button:disabled').forEach(el=>{if(!['pause','stop'].includes(el.id))el.disabled=false});
+master.querySelector('#audioState').textContent='';
+master.querySelector('#warning').textContent='';
+const editKey='garden.author.dummy.v1',editor=$('#editor'),choice=$('#choose');
+const fields={t:$('#titleEdit'),s:$('#summaryEdit'),b:$('#bodyEdit'),q:$('#quoteEdit')};
+let editing=1;
+function validate(rows){
+ if(!Array.isArray(rows)||rows.length!==3)throw Error();
+ return rows.map((r,i)=>{
+  if(r.n!==i+1||r.p!==data[i].p)throw Error();
+  const clean={n:r.n,p:r.p};
+  for(const k in fields){
+   if(typeof r[k]!=='string'||!r[k].trim()||r[k].length>({t:150,s:3000,b:50000,q:3000})[k])throw Error();
+   clean[k]=r[k].trim()
+  }
+  return clean
+ })
+}
+try{const stored=localStorage.getItem(editKey);if(stored)data.splice(0,3,...validate(JSON.parse(stored)))}catch{warn('저장본을 읽지 못해 원본을 표시합니다.')}
+function loadEdit(n){
+ editing=n;choice.replaceChildren(...data.map(d=>new Option(d.n+'편 · '+d.t,d.n)));choice.value=n;
+ for(const k in fields)fields[k].value=data[n-1][k]
+}
+function dirty(){return Object.keys(fields).some(k=>fields[k].value!==data[editing-1][k])}
+function discard(){return !dirty()||confirm('저장하지 않은 수정을 버릴까요?')}
+function ready(){if(!dirty())return true;alert('먼저 수정 저장을 눌러 주세요.');return false}
+function manage(n){stopAudio();loadEdit(n);editor.showModal();editor.scrollTop=0}
+$('.filters').insertAdjacentHTML('afterend','<button class="manage">관리자 모드</button>');
+$('.manage').onclick=()=>manage(1);
+const originalOpen=openEssay;
+openEssay=function(n,refresh){originalOpen(n,refresh);$('.reading').insertAdjacentHTML('beforeend','<div><button style="min-height:44px;color:var(--mut)" id="editHere">이 글 수정</button></div>');$('#editHere').onclick=()=>manage(n)};
+choice.onchange=()=>{if(discard())loadEdit(+choice.value);else choice.value=editing};
+editor.oncancel=e=>{if(!discard())e.preventDefault()};
+$('#closeEdit').onclick=()=>{if(discard())editor.close()};
+function commit(rows){
+ try{localStorage.setItem(editKey,JSON.stringify(rows))}catch{alert('저장 공간이 부족하거나 브라우저 저장이 차단되었습니다.');return false}
+ data.splice(0,3,...rows);loadEdit(editing);daily();render();if(current)openEssay(current,true);return true
+}
+$('#saveEdit').onclick=()=>{
+ const rows=data.slice(),row=rows[editing-1]={...data[editing-1]};
+ for(const k in fields)row[k]=fields[k].value;
+ try{if(commit(validate(rows)))alert(editing+'편을 저장했습니다.')}catch{alert('비어 있거나 너무 긴 항목을 확인해 주세요.')}
+};
+function download(name,type,content){
+ const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([content],{type}));document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+$('#backup').onclick=()=>{if(ready())download('더미도서-3편.json','application/json',JSON.stringify({version:1,parts,data},null,2))};
+$('#restore').onclick=()=>{if(ready())$('#upload').click()};
+$('#upload').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;e.target.value='';
+ try{
+  if(f.size>6000000)throw Error();
+  const obj=JSON.parse(await f.text());if(obj.version!==1)throw Error();
+  const rows=validate(obj.data);
+  if(confirm('현재 3편을 가져온 원고로 교체할까요? 기존 수정본은 덮어씁니다.')&&commit(rows))alert('3편을 가져왔습니다.')
+ }catch{alert('가져올 수 없습니다. 이 앱에서 내보낸 3편 JSON을 확인하세요.')}
+};
+$('#issue').onclick=()=>{
+ if(!ready())return;
+ const id=$('#buyerName').value.trim();if(!id){alert('구매자명 또는 주문번호를 입력하세요.');return}
+ master.querySelector('#book').textContent=JSON.stringify({parts,data,buyer:id}).replaceAll('<','\\u003c');
+ download('더미도서-'+id.replace(/[^\p{L}\p{N}_-]/gu,'_')+'.html','text/html;charset=utf-8','<!doctype html>\n'+master.outerHTML)
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>더미 도서 (바람형 구조 샘플)</title>
+<!-- 형식 확인용 더미입니다. 실제 원고 내용은 전혀 들어 있지 않습니다. -->
+<style>
+:root{--bg:#fcfbf6;--paper:#fffdf8;--ink:#253931;--mut:#66736a;--line:rgba(37,57,49,.15);--accent:#996b3b}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.75 sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{width:min(1000px,94%);margin-inline:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;flex-wrap:wrap}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);cursor:pointer}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.item{display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid var(--line);cursor:pointer}
+footer{text-align:center;color:var(--mut);padding:30px 0 50px;font-size:13px}
+@media print{body{display:none}}
+#wm{position:fixed;inset:0;pointer-events:none;z-index:50;display:flex;align-items:center;justify-content:center;transform:rotate(-24deg);font-size:34px;font-weight:700;opacity:.08;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="wm"></div>
+<header><div class="wrap top">
+  <div class="brand">더미 도서 (바람형)<small>한솔 한경동 글</small></div>
+  <div class="tools"><button onclick="setFs(-1)">가−</button><button onclick="setFs(1)">가+</button><button onclick="document.body.classList.toggle('dark')">다크 모드</button><button onclick="showToday()">오늘의 한 편</button><button onclick="toggleAdmin()">관리자 모드</button></div>
+</div></header>
+<div class="hero"><div class="wrap"><h1>더미 도서 (바람형)</h1>
+<p>한솔 한경동 글 · 더미 3편 · 1부</p>
+<p>형식 확인용 더미 문장입니다.</p>
+<p id="prog"></p></div></div>
+<main class="wrap">
+  <div id="admin" style="display:none" class="acts">
+    <button onclick="exportBuyer()">구매자용 HTML 내보내기</button>
+    <button onclick="exportJSON()">JSON 내보내기</button>
+    <label>가져오기 <input type="file" accept=".json" onchange="importJSON(event)"></label>
+  </div>
+  <div id="listView"><div class="bar"><input type="search" id="q" placeholder="제목·본문 검색" oninput="renderList()"></div><div id="list"></div></div>
+  <div id="readView" style="display:none"></div>
+</main>
+<footer>『더미 도서』 한솔 한경동 글<br>이 파일은 구매자 본인만 사용해 주세요.</footer>
+<script>
+const PARTS=["더미 1부"];
+let PIECES=[{"id":1,"part":1,"partTitle":"더미 1부","num":1,"title":"더미 1편","sub":"형식 확인용 1","chars":30,"html":"<p>더미 1편 본문입니다.</p>","plain":"더미 1편 본문입니다."},{"id":2,"part":1,"partTitle":"더미 1부","num":2,"title":"더미 2편","sub":"형식 확인용 2","chars":30,"html":"<p>더미 2편 본문입니다.</p>","plain":"더미 2편 본문입니다."},{"id":3,"part":1,"partTitle":"더미 1부","num":3,"title":"더미 3편","sub":"형식 확인용 3","chars":30,"html":"<p>더미 3편 본문입니다.</p>","plain":"더미 3편 본문입니다."}];
+const BUYER="__BUYER_NAME__";
+if(BUYER && !BUYER.startsWith("__")) document.getElementById('wm').textContent=BUYER;
+let filter=0, cur=null, admin=false;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('baram_dummy_'+k))??d}catch(e){return d}},set(k,v){localStorage.setItem('baram_dummy_'+k,JSON.stringify(v))}};
+let read=new Set(store.get('read',[])), marks=new Set(store.get('marks',[])), edits=store.get('edits',{});
+for(const id in edits){const p=PIECES.find(x=>x.id==id); if(p){p.html=edits[id].html;p.plain=edits[id].plain}}
+function prog(){document.getElementById('prog').textContent='읽음 '+read.size+' / '+PIECES.length}
+function renderList(){const q=document.getElementById('q').value.trim(); const h=PIECES.filter(p=>!q||p.title.includes(q)||p.plain.includes(q)).map(p=>`<div class="item" onclick="openPiece(${p.id})"><div><b>${p.num}편. ${p.title}</b><div>${p.sub}</div></div><div class="badge">${read.has(p.id)?'✓ 읽음 ':''}${marks.has(p.id)?'★':''}</div></div>`).join('');
+ document.getElementById('list').innerHTML=h||'<p>검색 결과가 없습니다.</p>'; prog();
+}
+function openPiece(id){cur=PIECES.find(p=>p.id===id);
+ document.getElementById('listView').style.display='none';
+ const v=document.getElementById('readView'); v.style.display='block';
+ v.innerHTML=`<article><div style="color:var(--mut)">${cur.part}부 · ${PARTS[cur.part-1]} · ${cur.num}편 (전체 ${cur.id}/3)</div>
+ <h2>${cur.title}</h2><div class="sub">${cur.sub}</div>
+ <div class="acts"><select id="voice"><option value="female">여성 음성</option><option value="male">남성 음성</option></select>
+ <button onclick="speak()">본문 듣기</button><button onclick="speechSynthesis.pause()">일시정지</button>
+ <button onclick="speechSynthesis.resume()">재생</button><button onclick="speechSynthesis.cancel()">정지</button></div>
+ <div class="acts"><button onclick="toggleRead()">${read.has(cur.id)?'✓ 읽음 표시 취소':'읽음 표시'}</button>
+ <button onclick="toggleMark()">${marks.has(cur.id)?'★ 북마크 해제':'☆ 북마크'}</button>
+ ${admin?'<button onclick="editPiece()">이 글 수정</button>':''}</div>
+ <div id="body">${cur.html}</div>
+ <div class="nav"><button onclick="step(-1)">← 이전 편</button><button onclick="back()">목록으로</button><button onclick="step(1)">다음 편 →</button></div>
+ </article>`; window.scrollTo(0,0);}
+function back(){speechSynthesis.cancel();document.getElementById('readView').style.display='none';document.getElementById('listView').style.display='block';renderList()}
+function step(d){const n=cur.id+d; if(n>=1&&n<=3) openPiece(n)}
+function toggleRead(){read.has(cur.id)?read.delete(cur.id):read.add(cur.id);store.set('read',[...read]);openPiece(cur.id)}
+function toggleMark(){marks.has(cur.id)?marks.delete(cur.id):marks.add(cur.id);store.set('marks',[...marks]);openPiece(cur.id)}
+function showToday(){openPiece(1)}
+function setFs(d){/* dummy */}
+function speak(){ if(!('speechSynthesis' in window)){alert('이 브라우저는 음성합성을 지원하지 않습니다. 크롬에서 열어 주세요.');return}
+ speechSynthesis.cancel(); const voice=document.getElementById('voice');
+ const text=cur.title+'. '+cur.plain;
+ const chunks=text.match(/[^.!?。]+[.!?。]+|[^.!?。]+$/g)||[text];
+ for(const c of chunks){const u=new SpeechSynthesisUtterance(c);u.lang='ko-KR';
+  const vs=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('ko')); if(vs.length)u.voice=vs[0];
+  u.pitch=voice.value==='male'?0.8:0.9; u.rate=0.95; speechSynthesis.speak(u);}}
+function toggleAdmin(){admin=!admin;document.getElementById('admin').style.display=admin?'flex':'none';if(cur&&document.getElementById('readView').style.display!=='none')openPiece(cur.id)}
+function editPiece(){const b=document.getElementById('body');
+ b.innerHTML=`<textarea id="ed">${cur.plain.replace(/</g,'&lt;')}</textarea><div class="acts"><button onclick="saveEdit()">수정 저장</button></div>`}
+function saveEdit(){const t=document.getElementById('ed').value;
+ cur.plain=t; cur.html=t.split(/\n\s*\n/).map(x=>'<p>'+x.replace(/</g,'&lt;')+'</p>').join('');
+ edits[cur.id]={html:cur.html,plain:cur.plain}; store.set('edits',edits); openPiece(cur.id)}
+function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click()}
+function exportJSON(){download('baram-bunda-edits.json',JSON.stringify(edits),'application/json')}
+function importJSON(e){const f=e.target.files[0];f.text().then(t=>{edits=JSON.parse(t);store.set('edits',edits);location.reload()})}
+function exportBuyer(){const name=prompt('구매자 이름을 입력하세요 (워터마크로 들어갑니다)');if(!name)return;
+ let doc='<!doctype html>\n'+document.documentElement.outerHTML;
+ doc=doc.replace('__BUYER_NAME__',name.replace(/"/g,''));
+ download('baram-bunda-essay-buyer.html',doc,'text/html')}
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('copy',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['c','p','s','u'].includes(e.key.toLowerCase()))e.preventDefault()});
+renderList();
+</script></body></html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#253931">
+<title>한솔 통합 서점 · 한솔 한경동 글</title>
+<meta name="description" content="시와 철학, 그리고 명리 — 한솔 한경동의 책을 한 곳에서 만나보세요.">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="./css/shop.css">
+<script type="module" src="./js/shop.js"></script>
+</head>
+<body class="shop">
+<a class="skip" href="#books">책 목록으로 바로 가기</a>
+<header class="topbar"><div class="wrap topbar-in">
+  <a class="back" href="https://hansoltalk.kr/">← 한솔 토크 살롱</a>
+  <span class="brand">한솔 통합 서점</span>
+  <button type="button" class="theme" id="themeToggle" aria-pressed="false" aria-label="다크 화면">🌙 다크</button>
+</div></header>
+
+<main>
+  <section class="hero"><div class="wrap">
+    <p class="eyebrow">한솔 한경동 글 · 인문·명리 단행본</p>
+    <h1>한솔 통합 서점</h1>
+    <p class="lead">시와 철학, 그리고 명리 — 한솔 한경동의 책을 한 곳에서 만나보세요. 입금 확인 후 구매자 이름이 새겨진 전용 파일로 보내드립니다.</p>
+  </div></section>
+
+  <section id="books" class="section wrap" aria-labelledby="booksTitle">
+    <h2 id="booksTitle">책 고르기</h2>
+    <div class="book-grid" id="bookGrid"></div>
+    <noscript><p class="card">책 목록을 보려면 브라우저의 자바스크립트를 켜 주세요. 문의 전화 010-8710-9935</p></noscript>
+  </section>
+
+  <section id="order" class="section section-soft" aria-labelledby="orderTitle"><div class="wrap">
+    <h2 id="orderTitle">신청하기</h2>
+    <div class="order-grid">
+      <div class="stack">
+        <div class="card" id="cartSummary" aria-live="polite">
+          <h3>선택한 책</h3>
+          <ul id="cartList" class="cart-list"></ul>
+          <p id="cartCount" class="cart-count"></p>
+          <p class="total"><span>합계 금액</span> <strong id="cartTotal">—</strong></p>
+          <button type="button" class="btn btn-line" id="clearCart" hidden>선택 비우기</button>
+        </div>
+        <div class="card account">
+          <h3>입금 계좌</h3>
+          <p class="bank">카카오뱅크</p>
+          <p class="acct-no">3333 0616 7490 8</p>
+          <p>예금주 한경동</p>
+          <p class="total"><span>합계 금액을 입금해 주세요</span> <strong id="acctTotal">—</strong></p>
+          <button type="button" class="btn btn-main" id="copyAcct">계좌번호 복사</button>
+          <p class="state" id="acctState" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <h3>신청 순서</h3>
+          <ol class="steps">
+            <li><b>계좌로 합계 금액을 입금합니다</b><span>카카오뱅크 3333061674908 (3333 0616 7490 8), 예금주 한경동</span></li>
+            <li><b>구매자명을 넣어 신청 문안을 만듭니다</b><span>아래에서 워터마크에 들어갈 이름을 입력하고, [문안 복사하기]나 [문자로 바로 보내기]로 보내 주세요.</span></li>
+            <li><b>전용 HTML 파일을 받습니다</b><span>입금 확인 후 구매자 이름이 들어간 파일을 만들어 보내드립니다. 다운로드한 뒤 크롬에서 열어 주세요.</span></li>
+          </ol>
+        </div>
+        <div class="card" id="apply">
+          <h3>신청 문안 만들기</h3>
+          <p>입력한 내용은 이 화면에서만 쓰이며 어디로도 전송되지 않습니다. 보내기 전에 문안을 꼭 확인해 주세요.</p>
+          <div class="field">
+            <label for="fName">구매자명 <small>워터마크에 들어갈 이름</small></label>
+            <input id="fName" type="text" maxlength="20" placeholder="예: 홍길동" autocomplete="name">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="fWay">전달 방법</label>
+              <select id="fWay"><option>카카오톡</option><option>이메일</option></select>
+            </div>
+            <div class="field">
+              <label for="fContact" id="fContactLabel">연락처 (전화번호)</label>
+              <input id="fContact" type="text" inputmode="tel" maxlength="60" placeholder="예: 010-0000-0000" autocomplete="tel">
+            </div>
+          </div>
+          <div class="field">
+            <label for="msgOut">보낼 문안</label>
+            <textarea id="msgOut" readonly rows="4" aria-live="polite"></textarea>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-line" id="copyMsg">문안 복사하기</button>
+            <a class="btn btn-gold" id="smsSend" href="#">문자로 바로 보내기</a>
+          </div>
+          <p class="state" id="msgState" role="status" aria-live="polite"></p>
+          <div class="help">
+            <p>[문자로 바로 보내기]를 누르면 휴대전화 문자 앱에 수신 번호와 문안이 채워집니다. 문자 앱이 안 열리거나 내용이 비면, 자동으로 복사된 문안을 문자 앱에 붙여넣어 보내 주세요.</p>
+            <p class="num-row"><b>수신 번호 010-8710-9935</b> <button type="button" class="btn btn-line btn-small" id="copyNum">번호 복사</button></p>
+            <p class="state" id="numState" role="status" aria-live="polite"></p>
+            <p>카카오톡으로 보내실 때는 [문안 복사하기]를 누른 뒤 대화방에 붙여넣어 주세요. 카카오톡·네이버 등 앱 안의 화면에서 [문자로 바로 보내기]가 안 열리면 오른쪽 위(또는 아래) 메뉴에서 ‘크롬으로 열기’를 누른 뒤 다시 눌러 주세요.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></section>
+
+  <section id="faq" class="section wrap narrow" aria-labelledby="faqTitle">
+    <h2 id="faqTitle">자주 묻는 질문</h2>
+    <details><summary>파일이 안 열려요.</summary><p>크롬으로 열어 주세요. 휴대전화에서는 파일을 다운로드한 뒤 크롬 앱으로 열면 됩니다. 연결 프로그램에 크롬이 보이지 않으면 크롬을 먼저 열고 파일을 크롬 창에 끌어다 놓아 주세요. 그래도 안 되면 어떤 기기에서 여시는지 알려 주세요.</p></details>
+    <details><summary>음성이 안 나와요.</summary><p>크롬에서 열어 주세요. 브라우저에 따라 음성이 지원되지 않을 수 있습니다. 카카오톡 안에서 여셨다면 파일을 다운로드해 크롬 앱으로 다시 열어 보세요.</p></details>
+    <details><summary>환불은 어떻게 되나요?</summary><p>파일 전달 전에는 전액 환불해 드립니다. 전달 후에는 디지털 파일 특성상 환불이 어렵습니다.</p></details>
+    <details><summary>다른 사람에게 보내도 되나요?</summary><p>구매자 이름이 표시되는 전용 파일이라 본인만 사용해 주세요. 선물하시려면 받는 분 이름으로 새 파일을 만들어 드리겠습니다.</p></details>
+    <details><summary>입금한 뒤 어떻게 받나요?</summary><p>입금하신 뒤 위 신청 문안을 문자나 카카오톡으로 보내 주시면, 입금 확인 후 구매자용 파일을 보내드립니다. 받으신 파일은 다운로드한 뒤 크롬에서 열어 주세요.</p></details>
+    <details><summary>두 권을 함께 신청할 수 있나요?</summary><p>네. 위에서 두 권을 함께 고르시면 합계 금액이 자동으로 계산되고, 신청 문안에도 두 권이 함께 들어갑니다.</p></details>
+
+    <aside class="card notice">
+      <h3>꼭 읽어 주세요</h3>
+      <p>구매자 본인 이름이 표시되는 전용 파일입니다. 불법 복제·재배포를 금합니다. 파일 전달 전에는 전액 환불해 드리며, 전달 후에는 디지털 파일 특성상 환불이 어려울 수 있습니다. 현재 베타/수동 전달 단계로 사업자등록·통신판매업 신고 완료 후 자동결제로 전환 예정입니다.</p>
+    </aside>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <p class="foot-brand">한솔 토크 살롱 · 한솔 통합 서점</p>
+  <p>한솔 한경동 글 · 문의 전화 <a href="tel:01087109935">010-8710-9935</a></p>
+  <p><a href="https://hansoltalk.kr/">← 한솔 토크 살롱으로 돌아가기</a></p>
+  <p>© 한솔 토크 살롱 · hansoltalk.kr</p>
+</div></footer>
+
+<nav class="mbar" aria-label="빠른 이동">
+  <a class="btn btn-line" href="#books">책 고르기</a>
+  <a class="btn btn-main" href="#order">신청 문안 만들기</a>
+</nav>
+</body>
+</html>
