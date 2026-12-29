@@ -15,10 +15,10 @@ export function contactGuide(way) {
   }
   return {
     label: "카카오톡 ID 또는 전화번호 (선택)",
-    placeholder: "예: 카카오톡 ID · 010-0000-0000 (없어도 됩니다)",
+    placeholder: "예: 카카오톡 ID · 010-0000-0000",
     inputMode: "text",
     autocomplete: "off",
-    hint: "답장을 받으실 곳이 있으면 적어 주세요. 비워 두어도 됩니다."
+    hint: "답장 받으실 곳이 있으면 적어 주세요. 없으면 비워 두어도 됩니다."
   };
 }
 
