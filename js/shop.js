@@ -2,12 +2,15 @@ import { BOOKS, BANK_ACCOUNT, PHONE_DIGITS, PHONE_DISPLAY, THEME_KEY } from "./d
 import { cartTotal, pickBooks } from "./core/cart.js";
 import { formatWon } from "./core/format.js";
 import { buildOrderMessage, buildSmsHref, isIOS } from "./core/sms.js";
+import { contactGuide, contactMissing } from "./core/contact.js";
 import { $, copyText, fallbackCopy, goTo, h, initTheme, say } from "./dom.js";
 
 const ios = isIOS();
 const grid = $("#bookGrid");
+const compareGrid = $("#compareGrid");
 const fName = $("#fName"), fWay = $("#fWay"), fContact = $("#fContact");
 const msgOut = $("#msgOut"), msgState = $("#msgState"), smsSend = $("#smsSend"), copyMsg = $("#copyMsg");
+const pickBoth = $("#pickBoth"), bundleState = $("#bundleState");
 
 function bookCard(book, index) {
   const onSale = book.status === "on";
@@ -18,6 +21,7 @@ function bookCard(book, index) {
       h("div", { class: "book-head" },
         h("p", { class: "book-no" }, `${index + 1}`, h("span", { class: `badge ${onSale ? "badge-on" : "badge-soon"}` }, onSale ? "판매 중" : "준비 중")),
         h("h3", {}, onSale ? h("label", { for: pickId }, book.title) : book.title),
+        h("p", { class: "author" }, book.author),
         h("p", { class: "meta" }, book.meta))),
     h("p", {}, book.blurb),
     onSale && h("p", { class: "sample" }, book.sample),
@@ -39,8 +43,24 @@ function bookCard(book, index) {
   return card;
 }
 
+function compareCard(book) {
+  const c = book.compare || {};
+  return h("article", { class: "compare-card", "data-compare": book.id },
+    h("p", { class: "compare-kicker" }, c.kicker || book.meta),
+    h("h3", {}, book.title),
+    h("p", { class: "author" }, book.author),
+    h("p", { class: "compare-price" }, h("strong", {}, formatWon(book.price)), h("span", {}, ` · ${book.meta}`)),
+    h("dl", { class: "compare-facts" },
+      c.route && h("div", {}, h("dt", {}, "걷는 길"), h("dd", {}, c.route)),
+      c.forWhom && h("div", {}, h("dt", {}, "이런 분께"), h("dd", {}, c.forWhom)),
+      c.parts && h("div", {}, h("dt", {}, "수록"), h("dd", {}, c.parts)),
+      c.sample && h("div", {}, h("dt", {}, "맛보기 3편"), h("dd", {}, c.sample))),
+    h("a", { class: "btn btn-line btn-wide", href: book.detailUrl, target: "_blank", rel: "noopener", "aria-label": `${book.title} 맛보기 · 상세 보기 (새 창)` }, "맛보기 3편 읽어 보기 →"));
+}
+
 const boxes = () => [...grid.querySelectorAll("input[name=pick]:not(:disabled)")];
 const selectedBooks = () => pickBooks(BOOKS, boxes().filter((b) => b.checked).map((b) => b.value));
+const allPicked = () => { const list = boxes(); return list.length > 0 && list.every((b) => b.checked); };
 const currentMessage = () => buildOrderMessage({ books: selectedBooks(), buyerName: fName.value, way: fWay.value, contact: fContact.value });
 
 function renderCart() {
@@ -55,10 +75,18 @@ function renderCart() {
     box.closest(".book-card").classList.toggle("is-picked", box.checked);
     box.nextElementSibling.textContent = box.checked ? "신청에 담았어요" : "신청에 담기";
   });
+
+  const both = allPicked();
+  pickBoth.textContent = both ? "두 권 선택 해제" : "두 권 모두 선택 · 27,000원";
+  pickBoth.setAttribute("aria-pressed", String(both));
+
+  if (books.length === 2) say(bundleState, `두 권을 담았어요 · 합계 ${total}. 아래 ‘신청 문안 만들기’에서 구매자명을 넣어 주세요.`);
+  else if (books.length === 1) say(bundleState, `『${books[0].title}』 한 권을 담았어요 · ${total}. 두 권 함께는 27,000원입니다.`);
+  else say(bundleState, "");
 }
 
 function renderMessage() {
-  const ready = selectedBooks().length > 0 && fName.value.trim() !== "";
+  const ready = selectedBooks().length > 0 && fName.value.trim() !== "" && !contactMissing(fWay.value, fContact.value);
   msgOut.value = currentMessage();
   smsSend.setAttribute("href", ready ? buildSmsHref(msgOut.value, ios) : "#");
   [copyMsg, smsSend].forEach((b) => b.classList.toggle("is-off", !ready));
@@ -81,11 +109,36 @@ function blocked(event) {
     goTo(fName);
     return true;
   }
+  if (contactMissing(fWay.value, fContact.value)) {
+    event.preventDefault();
+    say(msgState, "이메일로 받으실 주소를 입력해 주세요.", "warn");
+    goTo(fContact);
+    return true;
+  }
   return false;
 }
 
+function applyContactGuide() {
+  const guide = contactGuide(fWay.value);
+  $("#fContactLabel").textContent = guide.label;
+  $("#fContactHint").textContent = guide.hint;
+  fContact.placeholder = guide.placeholder;
+  fContact.inputMode = guide.inputMode;
+  fContact.setAttribute("inputmode", guide.inputMode);
+  fContact.setAttribute("autocomplete", guide.autocomplete);
+}
+
 grid.append(...BOOKS.map(bookCard));
+compareGrid.append(...BOOKS.filter((b) => b.status === "on").map(compareCard));
 grid.addEventListener("change", refresh);
+
+pickBoth.addEventListener("click", () => {
+  const list = boxes();
+  const both = list.every((b) => b.checked);
+  list.forEach((b) => { b.checked = !both; });
+  refresh();
+});
+
 $("#clearCart").addEventListener("click", () => {
   boxes().forEach((b) => { b.checked = false; });
   refresh();
@@ -93,11 +146,7 @@ $("#clearCart").addEventListener("click", () => {
 });
 [fName, fContact].forEach((el) => el.addEventListener("input", renderMessage));
 fWay.addEventListener("change", () => {
-  const mail = fWay.value === "이메일";
-  $("#fContactLabel").textContent = mail ? "이메일 주소" : "연락처 (전화번호)";
-  fContact.placeholder = mail ? "예: name@example.com" : "예: 010-0000-0000";
-  fContact.inputMode = mail ? "email" : "tel";
-  fContact.autocomplete = mail ? "email" : "tel";
+  applyContactGuide();
   renderMessage();
 });
 
@@ -127,6 +176,7 @@ $("#copyNum").addEventListener("click", async () => {
 });
 
 initTheme($("#themeToggle"), THEME_KEY);
+applyContactGuide();
 refresh();
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
